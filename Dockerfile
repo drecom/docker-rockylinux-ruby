@@ -1,5 +1,5 @@
 ARG RUBY_PATH=/usr/local
-ARG RUBY_VERSION=3.1.0
+ARG RUBY_VERSION=3.3.14
 ARG RUBY_CONFIGURE_OPTS=--with-jemalloc
 
 FROM rockylinux:9 AS rubybuild
@@ -20,7 +20,8 @@ RUN yum -y install \
 RUN dnf config-manager --set-enabled crb
 RUN yum -y install \
         mysql-devel \
-        ImageMagick-devel
+        ImageMagick-devel \
+        libyaml-devel
 RUN git clone https://github.com/jemalloc/jemalloc.git
 RUN cd jemalloc/ && ./autogen.sh && ./configure && make && make install && cd ../ && rm -rf jemalloc/
 RUN git clone https://github.com/rbenv/ruby-build.git $RUBY_PATH/plugins/ruby-build \
@@ -42,7 +43,8 @@ RUN yum -y install \
         mysql \
         redis \
         sqlite-devel \
-        bzip2
+        bzip2 \
+        libyaml
 
 RUN dnf config-manager --set-enabled crb
 RUN git clone https://github.com/jemalloc/jemalloc.git
@@ -50,5 +52,5 @@ RUN cd jemalloc/ && ./autogen.sh && ./configure && make && make install && cd ..
 
 COPY --from=rubybuild $RUBY_PATH $RUBY_PATH
 
-RUN gem update --system
+RUN gem update --system 3.5.22
 CMD [ "irb" ]
